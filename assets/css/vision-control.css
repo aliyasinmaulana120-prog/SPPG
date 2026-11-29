@@ -65,3 +65,16 @@
 .hgwc-pointer.is-zooming span{background:#b69cff}
 .hgwc-pointer.is-dragging{background:rgba(18,197,215,.5);transform:translate(-50%,-50%) scale(.9)}
 .hgwc-pointer.is-click{transform:translate(-50%,-50%) scale(1.35);background:rgba(53,212,154,.45)}
+
+/* HGWC V1.4 — kontrol zoom cepat (mudah di-pinch) */
+.hgwc-quickzoom{position:fixed;right:150px;bottom:22px;z-index:99980;display:flex;align-items:center;gap:6px;background:#102b40;border:1px solid rgba(91,174,218,.5);border-radius:999px;padding:6px 8px;box-shadow:0 12px 34px rgba(0,0,0,.32)}
+.hgwc-quickzoom[hidden]{display:none!important}
+.hgwc-quickzoom button{min-width:44px;height:44px;border:0;border-radius:999px;background:#18364c;color:#eaf7ff;font-size:20px;font-weight:800;cursor:pointer}
+.hgwc-quickzoom #hgwc-qz-val{font-size:11px;min-width:56px;letter-spacing:.04em}
+@media(max-width:600px){.hgwc-quickzoom{right:118px;bottom:12px}}
+
+/* Vision Hologram 3D (V2.0) */
+.hgwc-root.is-off .hgwc-launcher,.hgwc-root.is-off .hgwc-panel{display:none!important}
+.hgwc-preview-wrap canvas{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1);pointer-events:none}
+.hgwc-hud{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99985;background:rgba(10,30,46,.88);border:1px solid rgba(91,174,218,.55);color:#eaf7ff;border-radius:999px;padding:7px 16px;font-size:12px;font-weight:800;letter-spacing:.08em;box-shadow:0 8px 26px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .15s}
+.hgwc-hud.show{opacity:1}
