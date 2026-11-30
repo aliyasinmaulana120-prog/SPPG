@@ -1,4 +1,4 @@
-const CACHE_NAME = "sppg-pwa-v33-vision-hologram-3d";
+const CACHE_NAME = "sppg-pwa-v34-vision-hologram-3d";
 const CORE = [
   "./",
   "./index.html",
@@ -36,13 +36,13 @@ self.addEventListener("fetch", event => {
 
   const url = new URL(req.url);
 
-  // Halaman aplikasi: coba jaringan dulu, lalu cache ketika offline.
-  if (url.origin === self.location.origin && req.destination === "document") {
+  // Halaman, skrip, dan CSS aplikasi: jaringan dulu (agar pembaruan langsung terpakai), cache saat offline.
+  if (url.origin === self.location.origin && ["document", "script", "style"].includes(req.destination)) {
     event.respondWith(
       fetch(req)
         .then(res => {
           const copy = res.clone();
-          caches.open(CACHE_NAME).then(c => c.put(req, copy));
+          caches.open(CACHE_NAME).then(c => c.put(req, copy)).catch(() => {});
           return res;
         })
         .catch(() => caches.match(req).then(cached => cached || caches.match("./index.html")))
@@ -50,7 +50,7 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  // File statis dan library scanner: cache-first setelah pernah dibuka online.
+  // Ikon dan library scanner: cache-first setelah pernah dibuka online.
   if (req.destination === "script" || url.origin === self.location.origin) {
     event.respondWith(
       caches.match(req).then(cached => {
