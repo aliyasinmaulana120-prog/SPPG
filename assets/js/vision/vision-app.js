@@ -17,6 +17,8 @@ import { HandDetector } from "./hand-detector.js";
 const $=id=>document.getElementById(id);
 const SETTINGS_KEY="sppg_hgwc_holo_v1";
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const on=(id,ev,fn)=>{const el=document.getElementById(id);if(el)el.addEventListener(ev,fn);};   // elemen yang hilang tidak boleh mematikan seluruh skrip
+const put=(id,prop,val)=>{const el=document.getElementById(id);if(el)el[prop]=val;};
 const MODE_LABEL={rotate:"Putar 3D",fine:"Putar halus",pan:"Geser 3D",zoom:"Zoom 3D",hold:"Tahan"};
 const BONES=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 
@@ -36,8 +38,8 @@ function setOwner(t){$("hgwc-camera-owner").textContent=t;}
 let hud=null;
 function setGesture(text){
   if($("hgwc-gesture").textContent!==text)$("hgwc-gesture").textContent=text;
-  if(!hud){hud=document.createElement("div");hud.id="hgwc-hud";hud.className="hgwc-hud";root.appendChild(hud);}
-  hud.textContent=text;hud.classList.toggle("show",state.active&&!state.paused&&text!=="—");
+  if(!hud){hud=document.createElement("div");hud.id="hgwc-hud";hud.className="hgwc-hud";hud.style.cssText="position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99985;background:rgba(10,30,46,.88);border:1px solid rgba(91,174,218,.55);color:#eaf7ff;border-radius:999px;padding:7px 16px;font:800 12px system-ui,sans-serif;letter-spacing:.08em;pointer-events:none;";root.appendChild(hud);}
+  hud.textContent=text;hud.style.opacity=(state.active&&!state.paused&&text!=="—")?"1":"0";
 }
 function updateButtons(){
   $("hgwc-start").disabled=state.active;$("hgwc-pause").disabled=!state.active;$("hgwc-stop").disabled=!state.active;
@@ -52,8 +54,8 @@ function loadSettings(){
     state.autoStart=!!s.autoStart;state.rotSens=Number(s.rotSens)||8;state.zoomSens=Number(s.zoomSens)||8;
     state.inertia=s.inertia!==false;state.autoSpin=!!s.autoSpin;
   }catch(e){}
-  $("hgwc-auto").checked=state.autoStart;$("hgwc-rot-sensitivity").value=state.rotSens;$("hgwc-zoom-sensitivity").value=state.zoomSens;
-  $("hgwc-inertia").checked=state.inertia;$("hgwc-autospin").checked=state.autoSpin;
+  put("hgwc-auto","checked",state.autoStart);put("hgwc-rot-sensitivity","value",state.rotSens);put("hgwc-zoom-sensitivity","value",state.zoomSens);
+  put("hgwc-inertia","checked",state.inertia);put("hgwc-autospin","checked",state.autoSpin);
 }
 function saveSettings(){try{localStorage.setItem(SETTINGS_KEY,JSON.stringify({autoStart:state.autoStart,rotSens:state.rotSens,zoomSens:state.zoomSens,inertia:state.inertia,autoSpin:state.autoSpin}));}catch(e){}}
 
@@ -73,11 +75,14 @@ function resetView(){
 /* Kendali hanya tersedia saat tampilan 3D benar-benar terlihat. */
 function syncAvailability(){
   const ok=!!get3D();state.available=ok;
-  root.classList.toggle("is-off",!ok&&!state.active);
+  const show=ok||state.active;
+  root.classList.toggle("is-off",!show);
+  const L=$("hgwc-launcher");if(L)L.style.display=show?"":"none";      // inline: tetap benar walau CSS lama masih di cache
   if(!ok){
     if(!state.unavailSince)state.unavailSince=performance.now();
-    if(state.active&&performance.now()-state.unavailSince>1500){stop();toast("Vision hanya aktif di tampilan 3D. Kamera dimatikan.");}
-    if(!state.active)panel.hidden=true;
+    const gone=performance.now()-state.unavailSince;
+    if(state.active&&gone>1500){stop();toast("Vision hanya aktif di tampilan 3D. Kamera dimatikan.");}
+    if(!state.active&&gone>800&&!panel.hidden)panel.hidden=true;
   }else state.unavailSince=0;
 }
 
@@ -258,25 +263,28 @@ function cleanup(){
   state.w.yaw=0;state.w.pitch=0;state.last=null;state.mode="hold";drawSkeleton(null);
   $("hgwc-camera-badge").textContent="KAMERA NONAKTIF";
   $("hgwc-hand-lost").style.display="grid";$("hgwc-hand-lost").textContent="Tunjukkan satu tangan ke kamera";
-  if(hud)hud.classList.remove("show");updateButtons();
+  if(hud)hud.style.opacity="0";updateButtons();
 }
 function stop(){cleanup();status("Nonaktif");setOwner("Tidak digunakan");$("hgwc-gesture").textContent="—";}
-function pause(){if(!state.active)return;state.paused=true;cancelAnimationFrame(state.raf);state.raf=0;state.w.yaw=0;state.w.pitch=0;status("Dijeda");setGesture("Pause");if(hud)hud.classList.remove("show");updateButtons();}
+function pause(){if(!state.active)return;state.paused=true;cancelAnimationFrame(state.raf);state.raf=0;state.w.yaw=0;state.w.pitch=0;status("Dijeda");setGesture("Pause");if(hud)hud.style.opacity="0";updateButtons();}
 function resume(){if(!state.active||!state.paused)return;state.paused=false;fX.reset();fY.reset();state.last=null;state.lostSince=0;status("Aktif");updateButtons();state.raf=requestAnimationFrame(frame);}
 function togglePause(){state.paused?resume():pause();}
 
 function bind(){
-  $("hgwc-launcher").addEventListener("click",()=>{panel.hidden=!panel.hidden;});
-  $("hgwc-close").addEventListener("click",()=>panel.hidden=true);
-  $("hgwc-start").addEventListener("click",start);
-  $("hgwc-stop").addEventListener("click",()=>stop());
-  $("hgwc-pause").addEventListener("click",togglePause);
-  $("hgwc-reset-view").addEventListener("click",resetView);
-  $("hgwc-auto").addEventListener("change",e=>{state.autoStart=e.target.checked;saveSettings();});
-  $("hgwc-rot-sensitivity").addEventListener("input",e=>{state.rotSens=Number(e.target.value);saveSettings();});
-  $("hgwc-zoom-sensitivity").addEventListener("input",e=>{state.zoomSens=Number(e.target.value);saveSettings();});
-  $("hgwc-inertia").addEventListener("change",e=>{state.inertia=e.target.checked;if(!state.inertia){state.w.yaw=0;state.w.pitch=0;}saveSettings();});
-  $("hgwc-autospin").addEventListener("change",e=>{state.autoSpin=e.target.checked;saveSettings();});
+  on("hgwc-launcher","click",()=>{
+    if(!get3D()&&!state.active){toast("Buka Simulasi CWS lalu pilih tampilan 3D untuk memakai Vision.");return;}
+    panel.hidden=!panel.hidden;
+  });
+  on("hgwc-close","click",()=>{panel.hidden=true;});
+  on("hgwc-start","click",start);
+  on("hgwc-stop","click",()=>stop());
+  on("hgwc-pause","click",togglePause);
+  on("hgwc-reset-view","click",resetView);
+  on("hgwc-auto","change",e=>{state.autoStart=e.target.checked;saveSettings();});
+  on("hgwc-rot-sensitivity","input",e=>{state.rotSens=Number(e.target.value);saveSettings();});
+  on("hgwc-zoom-sensitivity","input",e=>{state.zoomSens=Number(e.target.value);saveSettings();});
+  on("hgwc-inertia","change",e=>{state.inertia=e.target.checked;if(!state.inertia){state.w.yaw=0;state.w.pitch=0;}saveSettings();});
+  on("hgwc-autospin","change",e=>{state.autoSpin=e.target.checked;saveSettings();});
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&state.active)pause();});
   window.addEventListener("pagehide",()=>{if(state.active)stop();});
 }
