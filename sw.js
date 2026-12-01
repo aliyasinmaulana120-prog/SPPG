@@ -1,4 +1,4 @@
-const CACHE_NAME = "sppg-pwa-v34-vision-hologram-3d";
+const CACHE_NAME = "sppg-pwa-v35-cws-stator-ccr-fast";
 const CORE = [
   "./",
   "./index.html",
