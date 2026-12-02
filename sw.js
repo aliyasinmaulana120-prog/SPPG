@@ -1,4 +1,4 @@
-const CACHE_NAME = "sppg-pwa-v36-cws-remote-local";
+const CACHE_NAME = "sppg-pwa-v37-comvision-tidy";
 const CORE = [
   "./",
   "./index.html",
