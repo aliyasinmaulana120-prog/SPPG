@@ -2,9 +2,9 @@ import "./camera-manager.js";
 import { HandDetector } from "./hand-detector.js";
 
 /* ==========================================================================
-   SPPG VISION · HOLOGRAM 3D  (V2.0)
+   SPPG ComVision 3D  (V2.0)
    Kamera tangan HANYA aktif di tampilan 3D (Simulasi CWS · 3D) dan HANYA menggerakkan
-   gambar 3D seperti hologram. Tidak ada pointer, klik, drag, scroll, atau keyboard virtual.
+   gambar 3D seperti ComVision. Tidak ada pointer, klik, drag, scroll, atau keyboard virtual.
 
    Gestur (satu tangan):
      Telapak terbuka  : putar model 3D mengikuti gerak tangan (meluncur saat dilepas)
@@ -248,7 +248,7 @@ async function start(){
     state.active=true;state.paused=false;setOwner("Vision");$("hgwc-camera-badge").textContent="KAMERA AKTIF";
     fX.reset();fY.reset();state.lostSince=0;state.last=null;state.votes.length=0;state.mode="hold";
     root.classList.remove("is-off");updateButtons();status("Aktif");setGesture("Menunggu tangan");
-    toast("Hologram aktif. Buka telapak tangan dan gerakkan untuk memutar model 3D.");
+    toast("ComVision aktif. Buka telapak tangan dan gerakkan untuk memutar model 3D.");
     state.lastFrame=0;state.tickT=0;state.raf=requestAnimationFrame(frame);state.tickRaf=requestAnimationFrame(tick);
   }catch(err){
     console.error("Vision start error",err);cleanup();status("Gagal diaktifkan");setOwner("Tidak digunakan");
