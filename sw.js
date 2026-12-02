@@ -1,4 +1,4 @@
-const CACHE_NAME = "sppg-pwa-v37-comvision-tidy";
+const CACHE_NAME = "sppg-pwa-v38-seal-box-tidy";
 const CORE = [
   "./",
   "./index.html",
