@@ -1,4 +1,4 @@
-const CACHE_NAME = "sppg-pwa-v46-3d-multipemain";
+const CACHE_NAME = "sppg-pwa-v47-karakter-per-akun";
 const CORE = [
   "./",
   "./index.html",
