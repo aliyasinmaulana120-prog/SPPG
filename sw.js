@@ -1,4 +1,4 @@
-const CACHE_NAME = "sppg-pwa-v47-karakter-per-akun";
+const CACHE_NAME = "sppg-pwa-v49-tangga";
 const CORE = [
   "./",
   "./index.html",
